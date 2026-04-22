@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kodithuwakku Stores</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: Arial, sans-serif;
+    }
+
+    body {
+      background: #f4f4f4;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 500px;
+      margin: auto;
+      background: white;
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+      color: #2563eb;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+    }
+
+    .input-group {
+      display: grid;
+	  grid-template-columns:1fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    .input-group input {
+	  width:100%;
+	  main-width:0;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+    }
+
+    .add-btn {
+      width: 100%;
+      padding: 12px;
+      background: #2563eb;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      margin-bottom: 20px;
+      font-size: 16px;
+    }
+
+    .add-btn:hover {
+      background: #1d4ed8;
+    }
+
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item {
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 15px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border: 1px solid #e5e7eb;
+    }
+
+    .item-details {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .item-name {
+      font-size: 18px;
+      font-weight: bold;
+      color: #111827;
+    }
+
+    .item-info {
+      font-size: 14px;
+      color: #6b7280;
+      margin-top: 5px;
+    }
+
+    .delete-btn {
+      background: #ef4444;
+      color: white;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #dc2626;
+    }
+	
+	.button-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.edit-btn {
+  background: #f59e0b;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.edit-btn:hover {
+  background: #d97706;
+}
+
+    .total-box {
+      margin-top: 20px;
+      padding: 15px;
+      background: #ecfdf5;
+      border: 1px solid #10b981;
+      border-radius: 10px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #065f46;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Kodithuwakku Stores</h1>
+
+    <input type="text" id="searchInput" class="search-box" placeholder="Search item..." onkeyup="searchItems()">
+	
+
+    <div class="input-group">
+      <input type="text" id="itemName" placeholder="Item Name">
+      <input type="text" id="itemQty" placeholder="Quantity">
+      <input type="number" id="itemPrice" placeholder="Price">
+    </div>
+	
+	<button class="add-btn" onclick="addItem()">Add Item</button>
+
+    <div class="item-list" id="itemList">
+    </div>
+
+    <div class="total-box" id="totalAmount">
+      Total Amount: Rs. 0
+    </div>
+  </div>
+
+  <script>
+    let items = JSON.parse(localStorage.getItem("items")) ||  [
+      { name: "සුදු සීනි", qty: "1kg", price: 230 },
+	  { name: "රතු සීනි", qty: "1kg", price: 260 },
+      { name: "රතු හා ල් ", qty: "5kg", price: 1200 },
+      { name: "Milk Powder", qty: "1 Pack", price: 980 }
+    ];
+	
+	function saveItems() {
+		localStorage.setItem("items", JSON.stringify(items));
+	}
+	
+    function renderItems(filteredItems = items) {
+      const itemList = document.getElementById("itemList");
+      itemList.innerHTML = "";
+
+      let total = 0;
+
+      filteredItems.forEach((item, index) => {
+        total += Number(item.price);
+
+        itemList.innerHTML += `
+          <div class="item">
+            <div class="item-details">
+              <div class="item-name">${item.name}</div>
+              <div class="item-info">Qty: ${item.qty}</div>
+              <div class="item-info">Price: Rs. ${item.price}</div>
+            </div>
+		
+		<div class="button-group">
+				<button class="edit-btn" onclick="editItem(${index})">Edit</button>
+				<button class="delete-btn" onclick="deleteItem(${index})">Delete</button>
+			</div>
+		  </div>
+        `;
+      });
+
+      document.getElementById("totalAmount").innerText = `Total Amount: Rs. ${total}`;
+    }
+
+    function addItem() {
+      const name = document.getElementById("itemName").value;
+      const qty = document.getElementById("itemQty").value;
+      const price = document.getElementById("itemPrice").value;
+
+      if (name === "" || qty === "" || price === "") {
+        alert("Please fill all fields");
+        return;
+      }
+
+      items.push({
+        name: name,
+        qty: qty,
+        price: price
+      });
+
+      document.getElementById("itemName").value = "";
+      document.getElementById("itemQty").value = "";
+      document.getElementById("itemPrice").value = "";
+
+      renderItems();
+    }
+	
+	
+	
+    function deleteItem(index) {
+		items.splice(index, 1);
+		saveItems();
+		renderItems();
+	}
+	
+	function editItem(index) {
+  const item = items[index];
+
+  const newName = prompt("Enter new item name:", item.name);
+  const newQty = prompt("Enter new quantity:", item.qty);
+  const newPrice = prompt("Enter new price:", item.price);
+
+  if (
+    newName !== null &&
+    newQty !== null &&
+    newPrice !== null
+  ) {
+    items[index] = {
+      name: newName,
+      qty: newQty,
+      price: newPrice
+    };
+	
+	saveItems();
+    renderItems();
+  }
+}
+	
+    function searchItems() {
+      const searchValue = document.getElementById("searchInput").value.toLowerCase();
+
+      const filteredItems = items.filter(item =>
+        item.name.toLowerCase().includes(searchValue)
+      );
+
+      renderItems(filteredItems);
+    }
+
+    renderItems();
+  </script>
+
+</body>
+</html>
